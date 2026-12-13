@@ -36,9 +36,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .card:nth-child(2){border-top-color:var(--red)}
 .card:nth-child(3){border-top-color:var(--gold)}
 .card:nth-child(4){border-top-color:#6f8c7a}
+.card .kind{display:block;font-size:15px;color:var(--red);margin-bottom:4px}
 .card h3{font-size:28px;margin-bottom:6px}
 .card p{margin:0;color:var(--soft);font-size:16px}
-.card .count{display:block;margin-top:14px;font-size:15px;color:var(--red)}
+.card .count{display:block;margin-top:14px;font-size:15px;color:var(--soft)}
 .card:hover h3{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
 
 /* page header */
@@ -71,6 +72,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .body th,.body td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 .scroll{overflow-x:auto}
 .sign{font:italic 20px "Libre Caslon Text",Georgia,serif;margin-top:2em}
+.sign span{display:block;font:15px "Source Serif 4",Georgia,serif;color:var(--soft);margin-top:4px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:20px;margin-top:28px}
 .tools span{color:var(--soft);font-size:15px}
 

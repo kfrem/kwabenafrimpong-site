@@ -18,17 +18,17 @@ PREVIEW = "--preview" in sys.argv
 
 SITE = {
     "name": "Kwabena Frimpong",
-    "signature": "Onyameadamfo",
+    "signature": "O. K. Frimpong",
+    "signline": "A labourer in the harvest",
     "url": "https://kwabenafrimpong.com",
-    "tagline": "Christian writing on God, love, work and economics.",
+    "tagline": "Christian writing on God, work and food.",
 }
 SECTIONS = [
-    ("god", "God", "Faith, Scripture, prayer, suffering and the Cross."),
-    ("love", "Love", "Marriage, family, friendship and the service of neighbour."),
-    ("work", "Work", "The holiness of labour, discipline, usefulness and vocation."),
-    ("economics", "Economics", "Value, price, growth, food and the true cost of things."),
+    ("god", "Heaven", "God", "Faith, Scripture, prayer, suffering, sacrifice and the Cross."),
+    ("work", "Hands", "Work", "Labour, discipline, usefulness, vocation, leadership and technology."),
+    ("food", "Harvest", "Food", "Agriculture, food security and sovereignty, the table and the Eucharist."),
 ]
-SEC = {k: (t, d) for k, t, d in SECTIONS}
+SEC = {k: (t, d) for k, t, _, d in SECTIONS}
 FONTS = "https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
 esc = html.escape
 
@@ -88,12 +88,12 @@ def link(depth, path):
 # ---------- templates ----------
 def page(depth, title, desc, body, current="", lang="en", canonical=""):
     full = f"{title} | {SITE['name']}" if title != SITE["name"] else title
-    navl = [("", "Home")] + [(k + "/", t) for k, t, _ in SECTIONS] + [("about/", "About")]
+    navl = [("", "Home")] + [(k + "/", t) for k, t, _, _ in SECTIONS] + [("about/", "About")]
     nav = "".join(
         f'<a href="{link(depth, p)}"{" aria-current=\"page\"" if p.rstrip("/") == current else ""}>{t}</a>'
         for p, t in navl
     )
-    foot = "".join(f'<a href="{link(depth, k + "/")}">{t}</a>' for k, t, _ in SECTIONS)
+    foot = "".join(f'<a href="{link(depth, k + "/")}">{t}</a>' for k, t, _, _ in SECTIONS)
     can = f'<link rel="canonical" href="{SITE["url"]}/{canonical}">' if not PREVIEW else ""
     return f"""<!DOCTYPE html>
 <html lang="{'fr' if lang == 'fr' else 'en-GB'}">
@@ -191,9 +191,9 @@ def build():
 
     # home
     cards = "".join(
-        f'<a class="card" href="{link(0, k + "/")}"><h3>{t}</h3><p>{d}</p>'
+        f'<a class="card" href="{link(0, k + "/")}"><span class="kind">{g}</span><h3>{t}</h3><p>{d}</p>'
         f'<span class="count">{count_label(sum(1 for a in arts if a.get("section") == k))}</span></a>'
-        for k, t, d in SECTIONS
+        for k, t, g, d in SECTIONS
     )
     home = f"""<section class="hero">{hero_svg()}<div class="text"><div>
 <h1>{esc(SITE['name'])}</h1><p>{esc(SITE['tagline'])}</p></div></div></section>
@@ -204,11 +204,11 @@ def build():
     write("index.html", page(0, SITE["name"], SITE["tagline"], home, current="", canonical=""))
 
     # sections
-    for k, t, d in SECTIONS:
+    for k, t, g, d in SECTIONS:
         items = [a for a in arts if a.get("section") == k]
-        body = f"""<section class="head band"><div class="wrap"><h1>{t}</h1><p>{d}</p></div></section>
-<section class="list band"><div class="wrap">{post_list(1, items, "Nothing here yet.", f" Articles on {t if k == 'god' else t.lower()} will appear here once they are published.")}</div></section>"""
-        write(f"{k}/index.html", page(1, t, d, body, current=k, canonical=f"{k}/"))
+        body = f"""<section class="head band"><div class="wrap"><p class="meta">{g}</p><h1>{t}</h1><p>{d}</p></div></section>
+<section class="list band"><div class="wrap">{post_list(1, items, "Nothing here yet.", f" Articles on {g if k == 'god' else g.lower()} will appear here once they are published.")}</div></section>"""
+        write(f"{k}/index.html", page(1, t, f"{g}: {d}", body, current=k, canonical=f"{k}/"))
 
     # about (placeholder until the owner supplies the text)
     about = """<section class="head band"><div class="wrap"><h1>About</h1><p>Kwabena Frimpong, writing as Onyameadamfo.</p></div></section>
@@ -232,7 +232,7 @@ def build():
 </div></header>
 <div class="body band"><div class="wrap">
 {a['body']}
-<p class="sign">{esc(SITE['signature'])}</p>
+<p class="sign">{esc(SITE['signature'])}<span>{esc(SITE['signline'])}</span></p>
 <div class="tools"><button class="btn" type="button" id="copy">{"Copier le lien" if fr else "Copy link to share"}</button><span id="copied" aria-live="polite"></span></div>
 </div></div>
 </article>
@@ -261,7 +261,7 @@ def build():
 <description>{esc(SITE['tagline'])}</description><language>en-gb</language><lastBuildDate>{now}</lastBuildDate>
 {items}</channel></rss>
 """)
-    urls = [""] + [k + "/" for k, _, _ in SECTIONS] + ["about/"] + [f"articles/{a['slug']}/" for a in arts]
+    urls = [""] + [k + "/" for k, _, _, _ in SECTIONS] + ["about/"] + [f"articles/{a['slug']}/" for a in arts]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE['url']}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}/sitemap.xml\n")
