@@ -1,0 +1,15 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+
+# Force HTTPS and the bare domain
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://kwabenafrimpong.com%{REQUEST_URI} [L,R=301]
+
+# Keep source files, drafts and notes private
+RewriteRule ^src(/|$) - [F,L]
+RewriteRule ^\.git - [F,L]
+<FilesMatch "\.(md|py)$">
+  Require all denied
+</FilesMatch>
